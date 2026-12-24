@@ -948,7 +948,10 @@ body.lx-listen .crumb{ font-family:var(--font-body); }
 .rword{ display:block; margin-top:0.2rem; font-size:0.85rem; color:var(--text-dim); }
 .fc-ipa{ font-size:1rem; color:var(--text-dim); margin-top:0.35rem; }
 .resume-fin{ border-style:dashed !important; }
-.lib-card{ max-width:860px; }
+/* sarlavha bilan bir kenglikda */
+.lib-card{ max-width:none; }
+.icon{ flex-shrink:0; }
+*{ scrollbar-width:thin; scrollbar-color:var(--border-hi) transparent; }
 .lib-note{ font-size:0.8rem; color:var(--text-dim); line-height:1.45; margin:0.5rem 0; }
 .lib-row{ display:flex; align-items:center; gap:0.55rem; padding:0.55rem 0.4rem; border-bottom:1px solid var(--border); flex-wrap:wrap; }
 .lib-row input[type=checkbox]{ width:1.15rem; height:1.15rem; accent-color:var(--primary); flex-shrink:0; }
@@ -961,6 +964,22 @@ body.lx-listen .crumb{ font-family:var(--font-body); }
 .lib-act{ display:flex; align-items:center; gap:0.2rem; margin-left:auto; }
 .lib-stat{ font-size:0.75rem; color:var(--text-dim2); margin-right:0.2rem; white-space:nowrap; }
 .lib-in{ color:var(--teal); display:inline-flex; }
+/* kunlab takrorlash */
+.srs-card{ width:100%; display:flex; align-items:center; gap:0.85rem; margin:0 0 1rem; padding:0.85rem 1rem; border-radius:var(--radius-md); text-align:left; color:var(--text); font-family:var(--font-body);
+  border:1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); background:linear-gradient(110deg, color-mix(in srgb, var(--primary) 26%, var(--surface)), var(--surface) 72%); }
+.srs-card.calm{ cursor:pointer; border-color:var(--border); background:linear-gradient(110deg, color-mix(in srgb, var(--teal) 14%, var(--surface)), var(--surface) 65%); }
+.srs-ic{ flex:none; width:2.6rem; height:2.6rem; display:grid; place-items:center; border-radius:0.8rem; font-size:1.2rem; color:#fff; background:var(--primary); }
+.srs-card.calm .srs-ic{ background:color-mix(in srgb, var(--teal) 22%, transparent); color:var(--teal); }
+.srs-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:0.1rem; }
+.srs-tx b{ font-size:1rem; line-height:1.3; } .srs-tx small{ font-size:0.8rem; color:var(--text-dim); }
+.srs-card .btn{ flex:none; width:auto; margin:0; white-space:nowrap; }
+.srs-nums{ display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; margin:0.8rem 0; }
+.srs-num{ padding:0.65rem 0.4rem; border-radius:var(--radius-sm); background:var(--surface-hi); text-align:center; min-width:0; }
+.srs-num b{ display:block; font-size:1.35rem; line-height:1.2; font-variant-numeric:tabular-nums; } .srs-num span{ font-size:0.74rem; color:var(--text-dim); }
+.srs-num.hot b, .srs-when.hot{ color:var(--primary); } .srs-num.ok b{ color:var(--teal); }
+.srs-dots{ display:inline-flex; gap:0.2rem; margin-right:0.35rem; } .srs-dots i{ width:0.42rem; height:0.42rem; border-radius:50%; background:var(--border-hi); } .srs-dots i.on{ background:var(--teal); }
+.srs-when{ min-width:6.4rem; text-align:right; }
+@media (max-width:560px){ .srs-card:not(.calm){ flex-wrap:wrap; } .srs-card:not(.calm) .srs-tx{ flex:1 1 60%; } .srs-card .btn{ flex:1 1 100%; } .srs-nums{ grid-template-columns:repeat(2,1fr); } }
 .lib-empty{ padding:1.2rem 0.4rem; color:var(--text-dim); font-size:0.9rem; text-align:center; }
 .lib-box .result-actions{ margin-top:0.6rem; }
 .learn-sec{ border:1px solid var(--border); border-radius:14px; margin:0.6rem 0; background:var(--surface); }
@@ -1029,6 +1048,8 @@ a.dict-link{ cursor:pointer; text-decoration:underline dotted; text-underline-of
 }
 .top-nav{ flex-wrap:nowrap; min-width:0; }
 .topbar .brand{ flex-shrink:0; }
+/* telefonda nom ikki qatorda: orqaga, XP va sozlamalar tugmalari ekranga sig'adi */
+@media (max-width:480px){ .topbar .brand{ flex-shrink:1; min-width:0; } .topbar .brand h1{ font-size:0.95rem; line-height:1.12; width:min-content; } }
 /* tab rows and choice rows wrap instead of running off the screen */
 .tabs{ flex-wrap:wrap; overflow:visible; }
 .seg-row{ flex-wrap:wrap; }
@@ -3229,7 +3250,8 @@ async function renderHome(){
     </div>`;
   }
   cards = (typeof LSN!=='undefined' ? LSN.homeCard() : '') + cards;
-  root.innerHTML = `${topbarHtml()}${crumbHtml()}<div class="book-grid">${cards}</div>${renderSettingsPanel()}${bottomNavHtml()}`;
+  const srs = await srsHomeCard();
+  root.innerHTML = `${topbarHtml()}${crumbHtml()}${srs}<div class="book-grid">${cards}</div>${renderSettingsPanel()}${bottomNavHtml()}`;
 }
 async function renderShelf(){
   await loadSettings(); await loadXP();
@@ -4349,6 +4371,40 @@ let LIB = null, MIST = null;
 async function libLoad(){ if(!LIB) LIB = (await storeGet('lib:words')) || []; if(!MIST) MIST = (await storeGet('lib:mist')) || {}; }
 async function libSave(){ await storeSet('lib:words', LIB); }
 async function mistSave(){ await storeSet('lib:mist', MIST); }
+/* ---- Kunlab takrorlash: xato so'z 1, 3, 7, 16 va 35 kundan keyin qayta so'raladi ----
+   MIST yozuvi: s = nechta bosqichdan o'tgani (0..5), due = navbatdagi kun, done = o'zlashtirilgan */
+const SRS_DAYS = [1,3,7,16,35], SRS_MAX = 20;
+function srsDay(n){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d.getTime(); }
+function srsDue(m){ if(m.due) return m.due; const d = new Date(m.last||0); d.setHours(0,0,0,0); d.setDate(d.getDate()+1); return d.getTime(); }
+function srsStats(){
+  const all = Object.keys(MIST||{}).map(k=>Object.assign({k}, MIST[k])), open = all.filter(m=>!m.done);
+  const now = srsDay(0), upTo = (a,b) => open.filter(m=>{ const d = srsDue(m); return d>a && d<=b; }).length;
+  return {due: open.filter(m=>srsDue(m)<=now).sort((a,b)=>srsDue(a)-srsDue(b) || b.n-a.n),
+    tomorrow: upTo(now, srsDay(1)), week: upTo(now, srsDay(7)), open, done: all.length-open.length,
+    next: open.length ? Math.min(...open.map(srsDue)) : 0};
+}
+function srsPass(m, now){ m.s = (m.s||0)+1; m.lastOk = now; if(m.s>=SRS_DAYS.length) m.done = true; else m.due = srsDay(SRS_DAYS[m.s]); }
+function srsFail(m){ m.s = 0; m.done = false; m.due = srsDay(SRS_DAYS[0]); }
+function srsWhen(m){
+  if(m.done) return L({uz:"o'zlashtirildi",ru:'усвоено',en:'mastered', zh:'已掌握'});
+  const n = Math.round((srsDue(m)-srsDay(0))/864e5);
+  return n<=0 ? L({uz:'bugun',ru:'сегодня',en:'today', zh:'今天'}) : n===1 ? L({uz:'ertaga',ru:'завтра',en:'tomorrow', zh:'明天'})
+    : L({uz:`${n} kundan keyin`,ru:`через ${n} дн.`,en:`in ${n} days`, zh:`${n} 天后`});
+}
+function srsDots(m){ return `<span class="srs-dots" title="${m.done?SRS_DAYS.length:(m.s||0)}/${SRS_DAYS.length}">${SRS_DAYS.map((d,i)=>`<i class="${m.done||i<(m.s||0)?'on':''}"></i>`).join('')}</span>`; }
+async function srsStart(){
+  await libLoad(); const words = srsStats().due.slice(0, SRS_MAX); if(!words.length) return openLibrary('srs');
+  state.libTab = 'srs';
+  libWordsTest(words, L({uz:'Bugungi takrorlash',ru:'Повторение на сегодня',en:"Today's review", zh:'今日复习'}));
+}
+window.srsStart = srsStart;
+async function srsHomeCard(){
+  await libLoad(); const s = srsStats(); if(!s.open.length) return '';
+  const n = s.due.length, take = Math.min(n, SRS_MAX);
+  if(!n) return `<button class="srs-card calm" onclick="openLibrary('srs')"><span class="srs-ic">${ic('check')}</span><span class="srs-tx"><b>${L({uz:'Bugungi takrorlash bajarilgan',ru:'На сегодня всё повторено',en:'Nothing to review today', zh:'今天的复习已完成'})}</b><small>${L({uz:'Keyingisi',ru:'Следующее',en:'Next', zh:'下次'})}: ${srsWhen({due:s.next})}</small></span></button>`;
+  return `<div class="srs-card"><span class="srs-ic">${ic('repeat')}</span><span class="srs-tx"><b>${L({uz:`Bugun ${n} ta so'zni takrorlang`,ru:`Слов на повторение: ${n}`,en:`Review ${n} word${n>1?'s':''} today`, zh:`今天复习 ${n} 个单词`})}</b><small>${L({uz:"Oldin xato qilgan so'zlaringiz",ru:'Слова, в которых вы ошиблись',en:'Words you got wrong before', zh:'你之前答错的单词'})}</small></span>
+    <button class="btn btn-primary" onclick="srsStart()">${ic('play')} ${L({uz:'Boshlash',ru:'Начать',en:'Start', zh:'开始'})} · ${take}</button></div>`;
+}
 function libKey(w){ return lexNormEn(w.en)+'|'+lexNormUz(w.uz).toLowerCase(); }
 function libHas(w){ return !!(LIB && w && LIB.some(x=>x.k===libKey(w))); }
 async function libAdd(words, src){
@@ -4375,7 +4431,9 @@ async function libAfterResult(tst, stats){
     const k = libKey(w);
     if(it.status==='wrong'){
       const m = MIST[k] || {en:w.en, uz:w.uz, src:tst.label, n:0};
-      m.n++; m.last = now; m.src = tst.label; MIST[k] = m; changed = true;
+      m.n++; m.last = now; if(!tst.isLib) m.src = tst.label; srsFail(m); MIST[k] = m; changed = true;
+    } else if(it.status==='correct'){
+      const m = MIST[k]; if(m && !m.done && srsDue(m)<=srsDay(0)){ srsPass(m, now); changed = true; }
     }
     if(tst.isLib){
       const e = LIB.find(x=>x.k===k); if(!e || it.status==='open') return;
@@ -4452,11 +4510,15 @@ function libPractice(){
   let words = libVisible().filter(x=>s[x.k]);
   if(!words.length) words = libVisible();
   if(!words.length) return;
+  libWordsTest(words, L({uz:"Lug'atim — mashq",ru:'Мой словарь — практика',en:'My library — practice', zh:'我的词库 — 练习'}));
+}
+function libWordsTest(words, label){
   const qs = words.map((w,i)=>({q:i+1, stem:w.en, en:w.en, uz:w.uz, options:{}, answer:'A', d_en:[], d_uz:[]}));
   /* fallback options from the same list when a word is not in the lexicon */
-  qs.forEach(q=>{ const o = lxShuffle(qs.filter(x=>x!==q && x.uz!==q.uz)).slice(0,3); q.d_en=o.map(x=>x.en); q.d_uz=o.map(x=>x.uz);
+  qs.forEach(q=>{ let o = lxShuffle(qs.filter(x=>x!==q && x.uz!==q.uz)).slice(0,3);
+    for(let i=0; o.length<3 && LEX && LEX.w.length>9 && i<40; i++){ const w = LEX.w[Math.floor(Math.random()*LEX.w.length)]; if(w[1] && w[1]!==q.uz && !o.some(x=>x.uz===w[1])) o.push({en:w[0], uz:w[1]}); }
+    q.d_en=o.map(x=>x.en); q.d_uz=o.map(x=>x.uz);
     const opts = lxShuffle(q.d_uz.concat([q.uz])); LETTERS4.forEach((l,i)=>{ if(opts[i]!==undefined) q.options[l]=opts[i]; }); q.answer = LETTERS4[opts.indexOf(q.uz)]; });
-  const label = L({uz:"Lug'atim — mashq",ru:'Мой словарь — практика',en:'My library — practice', zh:'我的词库 — 练习'});
   const tst = {book:"Lug'atim", part:'~combo', label, format:'mcq', questions:qs, combo:true, isLib:true, srcCount:1,
     glossary: words.map(w=>[w.en, w.uz])};
   state.book = null; state.part = null;
@@ -4479,7 +4541,9 @@ async function renderLibrary(){
   const sel = state.libSel || {};
   const mistKeys = Object.keys(MIST).sort((a,b)=>(MIST[b].n-MIST[a].n) || ((MIST[b].last||0)-(MIST[a].last||0)));
   const learnedN = LIB.filter(x=>x.learned).length;
+  const srs = srsStats();
   const tabs = `<div class="tabs">
+    <div class="tab ${tab==='srs'?'active':''}" onclick="libSetTab('srs')">${L({uz:'Takrorlash',ru:'Повторение',en:'Review', zh:'复习'})} <span class="cnt">${srs.due.length}</span></div>
     <div class="tab ${tab==='lib'?'active':''}" onclick="libSetTab('lib')">${L({uz:"Lug'atim",ru:'Мой словарь',en:'My library', zh:'我的词库'})} <span class="cnt">${LIB.length}</span></div>
     <div class="tab ${tab==='mist'?'active':''}" onclick="libSetTab('mist')">${L({uz:'Xatolar tarixi',ru:'История ошибок',en:'Mistake log', zh:'错题记录'})} <span class="cnt">${mistKeys.length}</span></div>
     ${LEX ? `<div class="tab ${tab==='dict'?'active':''}" onclick="libSetTab('dict')">${L({uz:"Lug'at (hamma so'zlar)",ru:'Словарь (все слова)',en:'Dictionary (all words)', zh:'词典（全部单词）'})} <span class="cnt">${LEX.w.length}</span></div>` : ''}</div>`;
@@ -4488,6 +4552,14 @@ async function renderLibrary(){
     body = `<div class="lib-note">${L({uz:"Bazadagi hamma so'zlar. So'zni bosing: tarjimasi, transkripsiyasi, audiosi, namuna gaplari, sinonim va antonimlari ochiladi.",ru:'Все слова базы.',en:'Every word of the database.', zh:'数据库中的所有单词。'})}</div>
       <input class="num-input dict-search" type="search" placeholder="${L({uz:"So'z qidirish…",ru:'Поиск…',en:'Search…', zh:'搜索…'})}" value="${attr(state.dictQ||'')}" oninput="dictSearchSet(this.value)">
       <div id="dict-results">${dictResultsHtml()}</div>`;
+  } else if(tab==='srs'){
+    const num = (n, l, c) => `<div class="srs-num ${c||''}"><b>${n}</b><span>${l}</span></div>`;
+    const list = srs.open.sort((a,b)=>srsDue(a)-srsDue(b) || b.n-a.n);
+    body = `<div class="lib-note">${L({uz:"Testlarda xato qilgan so'zlaringiz 1, 3, 7, 16 va 35 kundan keyin qayta so'raladi. To'g'ri topsangiz, so'z keyingi bosqichga o'tadi, xato qilsangiz, ertaga yana chiqadi. Beshala bosqichdan o'tgan so'z o'zlashtirilgan hisoblanadi.",ru:'Слова с ошибками повторяются через 1, 3, 7, 16 и 35 дней. Верный ответ переводит слово на следующий этап, ошибка возвращает его на завтра.',en:'Words you got wrong come back after 1, 3, 7, 16 and 35 days. A right answer moves a word on, a wrong one brings it back tomorrow.', zh:'答错的单词会在 1、3、7、16 和 35 天后再次出现。答对进入下一阶段，答错则明天再复习。'})}</div>
+      ${list.length || srs.done ? `<div class="srs-nums">${num(srs.due.length, L({uz:'Bugun',ru:'Сегодня',en:'Today', zh:'今天'}), 'hot')}${num(srs.tomorrow, L({uz:'Ertaga',ru:'Завтра',en:'Tomorrow', zh:'明天'}))}${num(srs.week, L({uz:'7 kun ichida',ru:'За 7 дней',en:'Next 7 days', zh:'7 天内'}))}${num(srs.done, L({uz:"O'zlashtirildi",ru:'Усвоено',en:'Mastered', zh:'已掌握'}), 'ok')}</div>` : ''}
+      ${srs.due.length ? `<div class="toolbar"><button class="btn btn-primary" onclick="srsStart()">${ic('play')} ${L({uz:'Takrorlashni boshlash',ru:'Начать повторение',en:'Start review', zh:'开始复习'})} · ${Math.min(srs.due.length, SRS_MAX)}</button></div>` : ''}
+      ${list.slice(0,100).map(m=>wordRowHtml(m, `${srsDots(m)}<span class="lib-stat srs-when ${srsDue(m)<=srsDay(0)?'hot':''}">${srsWhen(m)}</span>`)).join('')
+        || `<div class="lib-empty">${L({uz:"Takrorlanadigan so'z yo'q. Test ishlang, xato qilingan so'zlar shu yerga o'zi tushadi.",ru:'Повторять пока нечего. Пройдите тест, слова с ошибками появятся здесь.',en:'Nothing to review yet. Take a test and the words you miss will appear here.', zh:'暂无需要复习的单词。做一次测试，答错的单词会出现在这里。'})}</div>`}`;
   } else if(tab==='lib'){
     const f = state.libFilter || 'learning';
     const vis = libVisible();
@@ -4579,6 +4651,7 @@ const GUIDE = [
   {t:{uz:"Transkripsiya va audio",ru:'Транскрипция и аудио',en:'IPA and audio', zh:'IPA 与音频'}, p:{uz:"Inglizcha so'z ko'rinadigan joyda uning transkripsiyasi (/.../) va tinglash tugmasi bor; «0.5×» — sekin o'qish. Klaviaturada «S» — joriy so'zni tinglash. Audio qurilmangizning ovozi (brauzer) bilan o'qiladi, internet shart emas; britancha ovoz bo'lsa o'shani tanlaydi.",ru:'Везде, где показано английское слово, есть его транскрипция (/.../) и кнопки прослушивания: обычная и медленная. Клавиша «S» — прослушать текущее слово. Звук читается голосом вашего устройства (браузера), интернет не нужен; если есть британский голос, выбирается он.',en:'Every English word shows its IPA and a play button.', zh:'每个英文单词都显示 IPA 和播放按钮。'}},
   {t:{uz:"Tugatish",ru:'Завершение',en:'Finishing', zh:'结束测试'}, p:{uz:"«Tugatish» bosilganda tasdiq so'raladi va nechta savol javobsiz qolgani ko'rsatiladi. Adashib tugatib yuborsangiz, natija sahifasidagi «Testni davom ettirish» tugmasi testni to'xtagan joyidan qaytaradi (natija hisobga olinmaydi). Test sahifasini yopib yuborgan bo'lsangiz ham, o'sha testni qayta ochganda «Oxirgi tugatilgan testni davom ettirish» chiqadi.",ru:'При нажатии «Завершить» запрашивается подтверждение и показывается, сколько вопросов без ответа. Если вы завершили тест по ошибке, кнопка «Продолжить тест» на странице результата вернёт вас туда, где вы остановились (результат не засчитывается). Даже если вы закрыли страницу, при повторном открытии теста можно продолжить последний завершённый тест.',en:'Finishing asks for confirmation and can be undone.', zh:'结束时会要求确认，并且可以撤销。'}},
   {t:{uz:"Xatolar va Lug'atim",ru:'Ошибки и мой словарь',en:'Mistakes and library', zh:'错题与词库'}, p:{uz:"Natija sahifasida xato topilgan so'zlar ro'yxati chiqadi: keraklilarini yoki yangi deb bilganlaringizni belgilab Lug'atimga qo'shasiz. Test paytida ☆ tugmasi ham so'zni Lug'atimga qo'shadi. Barcha xatolar «Xatolar tarixi»ga avtomatik yoziladi. Lug'atimdagi so'zlarni istalgan rejimda mashq qilasiz.",ru:'На странице результата показан список слов с ошибками: отметьте нужные или новые для вас и добавьте их в «Мой словарь». Кнопка со звёздочкой во время теста тоже добавляет слово в словарь. Все ошибки автоматически записываются в «Историю ошибок». Слова из словаря можно тренировать в любом режиме.',en:'Save mistakes to your library and practise them.', zh:'将错题保存到词库并加以练习。'}},
+  {t:{uz:"Kunlab takrorlash",ru:'Повторение по дням',en:'Spaced review', zh:'间隔复习'}, p:{uz:"Testda xato qilgan so'zingiz 1, 3, 7, 16 va 35 kundan keyin qayta so'raladi. Vaqti kelgan so'zlar bosh ekranda va «Lug'atim» > «Takrorlash» bo'limida chiqadi. To'g'ri javob so'zni keyingi bosqichga o'tkazadi, xato javob uni ertangi kunga qaytaradi.",ru:'Слово, в котором вы ошиблись, повторяется через 1, 3, 7, 16 и 35 дней. Слова на сегодня видны на главном экране и в разделе «Мой словарь» > «Повторение».',en:'A word you got wrong comes back after 1, 3, 7, 16 and 35 days. Due words appear on the home screen and under My words > Review.', zh:'答错的单词会在 1、3、7、16 和 35 天后再次出现。到期单词显示在主页和“我的单词 > 复习”中。'}},
   {t:{uz:"Word Formation",ru:'Word Formation',en:'Word Formation', zh:'构词法'}, p:{uz:"«Word Formation» kitobida so'z yasalishi alohida yig'ilgan: ustoz kunlari bo'yicha, Destination B2 va A1+ so'z oilalari (shakl tanlash va ma'nosi) hamda Enterprise mashqlari.",ru:'В книге «Word Formation» словообразование собрано отдельно: по дням учителя, семьи слов Destination B2 и A1+ (выбор формы и значение), а также упражнения Enterprise.',en:'Word formation has its own book.', zh:'构词法有专门的一本书。'}},
   {t:{uz:"IELTS Vocabulary",ru:'IELTS Vocabulary',en:'IELTS Vocabulary', zh:'IELTS 词汇'}, p:{uz:"«IELTS Vocabulary» kitobi ustoz bergan 5 ta IELTS lug'ati asosida tuzilgan: har bir qism — bitta kitob (odamlar va xarakter; ovqat va tibbiyot; ta'lim va ish; reklama va savdo; turizm va transport), har bir mavzu — alohida test. Barcha rejimlar (EN → UZ, UZ → EN, aralash, kartochka, sinonim, qo'lda yozish) ishlaydi, xatolar Lug'atimga tushadi.",ru:'Книга «IELTS Vocabulary» составлена по 5 словарям IELTS от учителя: каждый раздел — одна книга (люди и характер; еда и медицина; учёба и работа; реклама и торговля; туризм и транспорт), каждая тема — отдельный тест. Работают все режимы (EN → RU, RU → EN, смешанный, карточки, синонимы, ввод вручную), ошибки попадают в «Мой словарь».',en:'Five IELTS vocabulary books, one part each, one test per topic.', zh:'五本 IELTS 词汇书，每本一个部分，每个主题一个测试。'}},
   {t:{uz:"Manbalar",ru:"Источники",en:"Sources"}, p:{uz:"Lingvix Vocabulary bepul va notijorat o'quv platformasi. Mashqlar quyidagi kitoblar asosida tuzilgan, ularning mualliflik huquqi muallif va nashriyotlarga tegishli:\n• Destination A1+, B1, B2 (Malcolm Mann, Steve Taylore-Knowles; Macmillan Education)\n• Test Your Vocabulary 1-3 (Peter Watcyn-Jones; Penguin / Pearson Longman)\n• Enterprise Grammar 1-4 (Virginia Evans, Jenny Dooley; Express Publishing)\n• 4000 Essential English Words (Paul Nation; Compass Publishing)\n• IELTS vocabulary and reading vocabulary books\n• Cambridge English Thematic IELTS Reading Words (tests 1-100)\n• Test Master Book 1-4 test collections\nUstoz ro'yxatlari, o'zbekcha tarjimalar, lug'at, transkripsiya va platforma kodi: © 2026 Hakimov B.M.",ru:"Lingvix Vocabulary — бесплатная некоммерческая учебная платформа. Упражнения составлены на основе этих книг; авторские права на них принадлежат авторам и издательствам:\n• Destination A1+, B1, B2 (Malcolm Mann, Steve Taylore-Knowles; Macmillan Education)\n• Test Your Vocabulary 1-3 (Peter Watcyn-Jones; Penguin / Pearson Longman)\n• Enterprise Grammar 1-4 (Virginia Evans, Jenny Dooley; Express Publishing)\n• 4000 Essential English Words (Paul Nation; Compass Publishing)\n• IELTS vocabulary and reading vocabulary books\n• Cambridge English Thematic IELTS Reading Words (tests 1-100)\n• Test Master Book 1-4 test collections\nСписки учителя, узбекские переводы, словарь, транскрипция и код платформы: © 2026 Hakimov B.M. Русские переводы слов и заданий в основном машинные.",en:"Lingvix Vocabulary is a free, non-commercial learning platform. Exercises are based on these books; their copyright belongs to the authors and publishers: Destination A1+, B1, B2 (Malcolm Mann, Steve Taylore-Knowles; Macmillan Education); Test Your Vocabulary 1-3 (Peter Watcyn-Jones; Penguin / Pearson Longman); Enterprise Grammar 1-4 (Virginia Evans, Jenny Dooley; Express Publishing); 4000 Essential English Words (Paul Nation; Compass Publishing); IELTS vocabulary and reading vocabulary books; Cambridge English Thematic IELTS Reading Words (tests 1-100); Test Master Book 1-4 test collections. Teacher lists, Uzbek translations, dictionary, IPA and platform code: (c) 2026 Hakimov B.M."}},
@@ -5628,6 +5701,8 @@ if(state.screen==='home' && !LX_LISTEN) render();
   color:#fff;background:rgba(20,22,26,.55);padding:3px 8px;border-radius:999px;text-decoration:none;opacity:.7;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .eh-mualliflik:hover,.eh-mualliflik:focus{opacity:1;text-decoration:underline}
+/* telefonda qidiruv va menyu ustiga chiqmaydi: sahifa oxirida turadi */
+@media (max-width:640px){a.eh-mualliflik{position:static!important;display:block;width:max-content;margin:0 auto;padding:4px 8px 9.2rem;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}#app{padding-bottom:0.6rem!important;min-height:0!important}}
 .eh-ogoh{position:fixed;inset:0;z-index:2147483646;background:#141517;color:#e8e8e6;display:flex;align-items:center;
   justify-content:center;text-align:center;padding:24px;font:16px/1.6 system-ui,sans-serif}
 .eh-ogoh a{color:#7fb2f0}
