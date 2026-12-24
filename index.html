@@ -1037,7 +1037,7 @@ a.dict-link{ cursor:pointer; text-decoration:underline dotted; text-underline-of
 }
 @media (min-width: 1440px){ #app{ max-width: 76rem; } }
 @media (min-width: 640px) and (max-width: 1023px){
-  .book-grid{ grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+  .book-grid{ grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, calc(50% - 0.45rem)), 1fr)); }
 }
 @media (max-width: 359px){ .book-grid{ grid-template-columns: repeat(2, 1fr); } }
 /* top bar: on medium screens keep icons, drop labels so nothing overflows */
